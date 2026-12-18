@@ -158,6 +158,20 @@ check "$STORE" '[.profiles[] | select(.key == "default") | .layout.left[].id] ==
 check "$CONFIG" '.bar.centerAnchor == null' "a pin on a widget outside the center is dropped"
 check "$STORE" '[.profiles[] | select(.key == "video") | .layout.left[].id] | index("gone.plugin") != null' "the profile still remembers the uninstalled plugin"
 
+note "the center-left and center-right sections"
+jq '.bar.layout.centerBegin = [{"id": "omarchy.clock", "format": "mm"}]
+  | .bar.layout.centerEnd = [{"id": "acme.mail", "folders": "x"}]' \
+  "$CONFIG" >"$ROOT/c.json" && mv "$ROOT/c.json" "$CONFIG"
+expect_ok "save a bar using both new sections as Split" save Split
+check "$STORE" '(.profiles[] | select(.key == "split") | [.layout.centerBegin[].id, .layout.centerEnd[].id]) == ["omarchy.clock", "acme.mail"]' "the profile keeps both sections"
+expect_ok "switch away to Default" use default
+check "$CONFIG" '[.bar.layout.centerBegin // [], .bar.layout.centerEnd // [] | .[]] | length == 0' "Default's bar has nothing in them"
+expect_ok "and back to Split" use split
+check "$CONFIG" "$(ids centerBegin) == [\"omarchy.clock\"] and $(ids centerEnd) == [\"acme.mail\"]" "the widgets are back in both sections"
+check "$CONFIG" '(.bar.layout.centerBegin[0].format) == "mm"' "and keep their settings"
+expect_ok "back to Video" use video
+expect_ok "Split is removed" delete split
+
 # ------------------------------------------------------------ housekeeping
 
 note "cycling, naming, deleting"

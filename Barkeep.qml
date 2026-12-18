@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "BarkeepModel.js" as Model
 
@@ -32,7 +33,7 @@ Item {
   readonly property string opsPath: sourceDir + "/bin/barkeep-ops"
   readonly property string profilesPath: sourceDir + "/bin/barkeep-profiles"
   readonly property string storePath: Quickshell.env("HOME") + "/.config/omarchy/barkeep/profiles.json"
-  readonly property var sections: ["left", "center", "right"]
+  readonly property var sections: ["left", "centerBegin", "center", "centerEnd", "right"]
   readonly property int inspectMaxAgeMs: 5 * 60 * 1000
 
   property bool opened: false
@@ -57,17 +58,17 @@ Item {
   property string copiedLabel: ""
 
   // Menu surface tokens so themes that style the menu style Barkeep too.
-  property color background: Color.menu.background
-  property color foreground: Color.menu.text
-  property color border: Color.menu.border
+  property color background: Commons.Color.menu.background
+  property color foreground: Commons.Color.menu.text
+  property color border: Commons.Color.menu.border
   property var borderSpec: Border.surfaceSpec("menu", "border", border, Math.max(1, Style.space(2)))
-  property color scrim: Color.menu.scrim
-  property color selectedBackground: Color.menu.selectedBackground
-  property color selectedText: Color.menu.selectedText
+  property color scrim: Commons.Color.menu.scrim
+  property color selectedBackground: Commons.Color.menu.selectedBackground
+  property color selectedText: Commons.Color.menu.selectedText
   readonly property color dim: Util.alpha(foreground, 0.55)
   readonly property color faint: Util.alpha(foreground, 0.22)
-  readonly property color accent: Color.accent
-  readonly property color urgent: Color.urgent
+  readonly property color accent: Commons.Color.accent
+  readonly property color urgent: Commons.Color.urgent
   readonly property int cornerRadius: Style.cornerRadius
   property string fontFamily: Style.font.menuFamily
   property int contentMargin: Style.spacing.panelPadding
@@ -339,11 +340,9 @@ Item {
   function runAction(action) {
     var row = root.current
     if (!row) return
+    if (action.indexOf("section:") === 0) { root.moveToSection(row, action.slice(8)); return }
     switch (action) {
       case "toggle": root.toggleEnabled(row); break
-      case "sectionLeft": root.moveToSection(row, "left"); break
-      case "sectionCenter": root.moveToSection(row, "center"); break
-      case "sectionRight": root.moveToSection(row, "right"); break
       case "sectionPrev": root.slide(row, -1); break
       case "sectionNext": root.slide(row, 1); break
       case "nudgeLeft": root.reorder(row, -1); break
@@ -428,7 +427,7 @@ Item {
     if (row.section === target) return
     var movingLeft = root.sections.indexOf(target) < root.sections.indexOf(row.section)
     root.mutate(["move", row.id, "--section", target, "--index", String(movingLeft ? 9999 : 0)],
-      "Moved " + row.name + " to the " + target + " section.", "Could not move " + row.name + ".")
+      "Moved " + row.name + " to the " + Model.sectionLabel(target).toLowerCase() + " section.", "Could not move " + row.name + ".")
   }
 
   function reorder(row, direction) {
@@ -436,7 +435,7 @@ Item {
     var index = row.index + direction
     if (index < 0 || index >= row.count) return
     root.mutate(["move", row.id, "--section", row.section, "--index", String(index)],
-      row.name + " is now " + (index + 1) + " of " + row.count + " in the " + row.section + " section.",
+      row.name + " is now " + (index + 1) + " of " + row.count + " in the " + Model.sectionLabel(row.section).toLowerCase() + " section.",
       "Could not move " + row.name + ".")
   }
 
