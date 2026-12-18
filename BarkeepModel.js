@@ -7,7 +7,8 @@
 // panels changes), which is how the cursor and the last update check stay
 // put when Barkeep itself gets rebuilt under the user.
 
-var SECTIONS = ["left", "center", "right"]
+var SECTIONS = ["left", "centerBegin", "center", "centerEnd", "right"]
+var SECTION_LABELS = { left: "Left", centerBegin: "Center left", center: "Center", centerEnd: "Center right", right: "Right" }
 
 var state = {
   lastSelectedId: "",
@@ -303,13 +304,13 @@ function buildStrip(plugins, config) {
       if (label.length > 16) label = label.slice(0, 15) + "…"
       chips.push({ id: id, label: label, pinned: id === anchor })
     }
-    out.push({ section: SECTIONS[s], label: SECTIONS[s].charAt(0).toUpperCase() + SECTIONS[s].slice(1), chips: chips })
+    out.push({ section: SECTIONS[s], label: sectionLabel(SECTIONS[s]), chips: chips })
   }
   return out
 }
 
 function sectionLabel(section) {
-  return section ? section.charAt(0).toUpperCase() + section.slice(1) : ""
+  return section ? (SECTION_LABELS[section] || section.charAt(0).toUpperCase() + section.slice(1)) : ""
 }
 
 function indexOfId(rows, id) {
@@ -468,7 +469,9 @@ function profileByKey(profiles, key) {
 
 function widgetCount(profile) {
   var layout = layoutOf({ bar: { layout: profile ? profile.layout : {} } })
-  return layout.left.length + layout.center.length + layout.right.length
+  var n = 0
+  for (var s = 0; s < SECTIONS.length; s++) n += layout[SECTIONS[s]].length
+  return n
 }
 
 // The bar strip for a saved profile. The profile in use is drawn from the live

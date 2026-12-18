@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "BarkeepModel.js" as Model
 
@@ -32,7 +33,7 @@ Item {
   readonly property string opsPath: sourceDir + "/bin/barkeep-ops"
   readonly property string profilesPath: sourceDir + "/bin/barkeep-profiles"
   readonly property string storePath: Quickshell.env("HOME") + "/.config/omarchy/barkeep/profiles.json"
-  readonly property var sections: ["left", "center", "right"]
+  readonly property var sections: ["left", "centerBegin", "center", "centerEnd", "right"]
   readonly property int inspectMaxAgeMs: 5 * 60 * 1000
 
   property bool opened: false
@@ -57,17 +58,17 @@ Item {
   property string copiedLabel: ""
 
   // Menu surface tokens so themes that style the menu style Barkeep too.
-  property color background: Color.menu.background
-  property color foreground: Color.menu.text
-  property color border: Color.menu.border
+  property color background: Commons.Color.menu.background
+  property color foreground: Commons.Color.menu.text
+  property color border: Commons.Color.menu.border
   property var borderSpec: Border.surfaceSpec("menu", "border", border, Math.max(1, Style.space(2)))
-  property color scrim: Color.menu.scrim
-  property color selectedBackground: Color.menu.selectedBackground
-  property color selectedText: Color.menu.selectedText
+  property color scrim: Commons.Color.menu.scrim
+  property color selectedBackground: Commons.Color.menu.selectedBackground
+  property color selectedText: Commons.Color.menu.selectedText
   readonly property color dim: Util.alpha(foreground, 0.55)
   readonly property color faint: Util.alpha(foreground, 0.22)
-  readonly property color accent: Color.accent
-  readonly property color urgent: Color.urgent
+  readonly property color accent: Commons.Color.accent
+  readonly property color urgent: Commons.Color.urgent
   readonly property int cornerRadius: Style.cornerRadius
   property string fontFamily: Style.font.menuFamily
   property int contentMargin: Style.spacing.panelPadding
