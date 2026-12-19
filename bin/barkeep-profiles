@@ -60,10 +60,10 @@ fail() {
 
 # ------------------------------------------------------------------- jq library
 
-# Shared by every program below. A layout is {left, center, right}, each a list
+# Shared by every program below. A layout is one list of entries per section
 # of entries; an entry is {id, ...inline settings} exactly as shell.json has it.
 DEFS='
-  def sections: ["left", "center", "right"];
+  def sections: ["left", "centerBegin", "center", "centerEnd", "right"];
   def eid: if type == "object" then (.id // "" | tostring) elif type == "string" then . else "" end;
   def as_entry: if type == "object" then . elif type == "string" then {id: .} else empty end;
   def norm_layout:
