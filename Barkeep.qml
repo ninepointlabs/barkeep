@@ -340,11 +340,9 @@ Item {
   function runAction(action) {
     var row = root.current
     if (!row) return
+    if (action.indexOf("section:") === 0) { root.moveToSection(row, action.slice(8)); return }
     switch (action) {
       case "toggle": root.toggleEnabled(row); break
-      case "sectionLeft": root.moveToSection(row, "left"); break
-      case "sectionCenter": root.moveToSection(row, "center"); break
-      case "sectionRight": root.moveToSection(row, "right"); break
       case "sectionPrev": root.slide(row, -1); break
       case "sectionNext": root.slide(row, 1); break
       case "nudgeLeft": root.reorder(row, -1); break
@@ -429,7 +427,7 @@ Item {
     if (row.section === target) return
     var movingLeft = root.sections.indexOf(target) < root.sections.indexOf(row.section)
     root.mutate(["move", row.id, "--section", target, "--index", String(movingLeft ? 9999 : 0)],
-      "Moved " + row.name + " to the " + target + " section.", "Could not move " + row.name + ".")
+      "Moved " + row.name + " to the " + Model.sectionLabel(target).toLowerCase() + " section.", "Could not move " + row.name + ".")
   }
 
   function reorder(row, direction) {
@@ -437,7 +435,7 @@ Item {
     var index = row.index + direction
     if (index < 0 || index >= row.count) return
     root.mutate(["move", row.id, "--section", row.section, "--index", String(index)],
-      row.name + " is now " + (index + 1) + " of " + row.count + " in the " + row.section + " section.",
+      row.name + " is now " + (index + 1) + " of " + row.count + " in the " + Model.sectionLabel(row.section).toLowerCase() + " section.",
       "Could not move " + row.name + ".")
   }
 

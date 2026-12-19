@@ -395,11 +395,9 @@ function actionsFor(row) {
   if (primary.length) groups.push({ title: "", items: primary })
 
   if (row.isBarWidget && row.onBar) {
-    groups.push({ title: "Section", items: [
-      { icon: "", label: "Left", hint: "", action: "sectionLeft", enabled: true, selected: row.section === "left" },
-      { icon: "", label: "Center", hint: "", action: "sectionCenter", enabled: true, selected: row.section === "center" },
-      { icon: "", label: "Right", hint: "", action: "sectionRight", enabled: true, selected: row.section === "right" }
-    ]})
+    groups.push({ title: "Section", items: SECTIONS.map(function (s) {
+      return { icon: "", label: sectionLabel(s), hint: "", action: "section:" + s, enabled: true, selected: row.section === s }
+    })})
     groups.push({ title: "Position", items: [
       { icon: "", label: "Nudge left", hint: "←", action: "nudgeLeft", enabled: row.index > 0, selected: false },
       { icon: "", label: "Nudge right", hint: "→", action: "nudgeRight", enabled: row.index < row.count - 1, selected: false },
